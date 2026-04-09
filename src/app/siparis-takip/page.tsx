@@ -1,20 +1,21 @@
 "use client"
 
 import { useState, useEffect, Suspense } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
+import { useSearchParams } from "next/navigation"
+import Link from "next/link"
+import Image from "next/image"
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
-} from "@/components/ui/dialog"
-import {
-  Search, ArrowLeft, Loader2, Package, Truck, School,
-  CheckCircle, Clock, XCircle
-} from "lucide-react"
+  ArrowLeft,
+  ArrowRight,
+  MagnifyingGlass,
+  Package,
+  Truck,
+  CheckCircle,
+  Clock,
+  XCircle,
+  WarningCircle,
+  CircleNotch,
+} from "@phosphor-icons/react"
 import { formatDateTime, formatPrice } from "@/lib/utils"
 
 interface CancelRequestData {
@@ -46,34 +47,35 @@ interface OrderData {
   cancelRequest?: CancelRequestData | null
 }
 
-const statusLabels: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
-  NEW: { label: "Yeni Siparis", color: "bg-sky-500", icon: <Clock className="h-4 w-4" /> },
-  PAYMENT_PENDING: { label: "Odeme Bekliyor", color: "bg-yellow-500", icon: <Clock className="h-4 w-4" /> },
-  PAID: { label: "Odeme Alindi", color: "bg-blue-500", icon: <CheckCircle className="h-4 w-4" /> },
-  CONFIRMED: { label: "Onaylandi", color: "bg-cyan-500", icon: <CheckCircle className="h-4 w-4" /> },
-  INVOICED: { label: "Fatura Kesildi", color: "bg-indigo-500", icon: <CheckCircle className="h-4 w-4" /> },
-  PREPARING: { label: "Hazirlaniyor", color: "bg-amber-500", icon: <Clock className="h-4 w-4" /> },
-  SHIPPED: { label: "Kargoya Verildi", color: "bg-purple-500", icon: <Truck className="h-4 w-4" /> },
-  DELIVERED: { label: "Teslim Edildi", color: "bg-green-500", icon: <Package className="h-4 w-4" /> },
-  COMPLETED: { label: "Tamamlandi", color: "bg-green-700", icon: <CheckCircle className="h-4 w-4" /> },
-  CANCELLED: { label: "Iptal Edildi", color: "bg-red-500", icon: <XCircle className="h-4 w-4" /> },
-  REFUNDED: { label: "Iade Edildi", color: "bg-orange-500", icon: <XCircle className="h-4 w-4" /> }
+const STATUS_LABELS: Record<string, { label: string; tone: string }> = {
+  NEW: { label: "Yeni Sipariş", tone: "bg-sky-100 text-sky-700" },
+  PAYMENT_PENDING: { label: "Ödeme Bekliyor", tone: "bg-yellow-100 text-yellow-700" },
+  PAID: { label: "Ödeme Alındı", tone: "bg-blue-100 text-blue-700" },
+  CONFIRMED: { label: "Onaylandı", tone: "bg-cyan-100 text-cyan-700" },
+  INVOICED: { label: "Fatura Kesildi", tone: "bg-indigo-100 text-indigo-700" },
+  PREPARING: { label: "Hazırlanıyor", tone: "bg-amber-100 text-amber-700" },
+  SHIPPED: { label: "Kargoya Verildi", tone: "bg-purple-100 text-purple-700" },
+  DELIVERED: { label: "Teslim Edildi", tone: "bg-green-100 text-green-700" },
+  COMPLETED: { label: "Tamamlandı", tone: "bg-green-100 text-green-700" },
+  CANCELLED: { label: "İptal Edildi", tone: "bg-red-100 text-red-700" },
+  REFUNDED: { label: "İade Edildi", tone: "bg-orange-100 text-orange-700" },
 }
 
 export default function SiparisTakipPageWrapper() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-white">
+          <CircleNotch className="h-6 w-6 animate-spin text-apple-gray" />
+        </div>
+      }
+    >
       <SiparisTakipPage />
     </Suspense>
   )
 }
 
 function SiparisTakipPage() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const [orderNumber, setOrderNumber] = useState("")
   const [loading, setLoading] = useState(false)
@@ -84,15 +86,15 @@ function SiparisTakipPage() {
   const [cancelLoading, setCancelLoading] = useState(false)
   const [cancelSuccess, setCancelSuccess] = useState(false)
 
-  // URL'den siparis numarasi gelirse otomatik sorgula
   useEffect(() => {
-    const urlOrderNumber = searchParams.get('orderNumber')
+    const urlOrderNumber = searchParams.get("orderNumber")
     if (urlOrderNumber) {
       const normalized = urlOrderNumber.toUpperCase()
       setOrderNumber(normalized)
       searchOrder(normalized)
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const searchOrder = async (searchNumber: string) => {
     setError("")
@@ -104,13 +106,13 @@ function SiparisTakipPage() {
       const data = await res.json()
 
       if (!res.ok) {
-        setError(data.error || "Siparis bulunamadi")
+        setError(data.error || "Sipariş bulunamadı")
         return
       }
 
       setOrder(data)
     } catch {
-      setError("Siparis sorgulanirken hata olustu")
+      setError("Sipariş sorgulanırken hata oluştu")
     } finally {
       setLoading(false)
     }
@@ -119,20 +121,20 @@ function SiparisTakipPage() {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!orderNumber.trim()) {
-      setError("Siparis numarasi gerekli")
+      setError("Sipariş numarası gerekli")
       return
     }
     await searchOrder(orderNumber.trim().toUpperCase())
   }
 
   const formatDateOrDash = (dateString: string | null) => {
-    if (!dateString) return "-"
+    if (!dateString) return "—"
     return formatDateTime(dateString)
   }
 
-  const getStatusInfo = (status: string) => {
-    return statusLabels[status] || { label: status, color: "bg-gray-500", icon: <Clock className="h-4 w-4" /> }
-  }
+  const statusInfo = order
+    ? STATUS_LABELS[order.status] || { label: order.status, tone: "bg-gray-100 text-gray-700" }
+    : null
 
   const handleCancelRequest = async () => {
     if (!order || !cancelReason.trim()) return
@@ -144,299 +146,437 @@ function SiparisTakipPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId: order.id,
-          reason: cancelReason.trim()
-        })
+          reason: cancelReason.trim(),
+        }),
       })
 
       const data = await res.json()
 
       if (!res.ok) {
-        setError(data.error || "Iptal talebi gonderilemedi")
+        setError(data.error || "İptal talebi gönderilemedi")
         return
       }
 
       setCancelSuccess(true)
       setCancelDialogOpen(false)
       setCancelReason("")
-      // Siparisi guncelle - yeni PENDING talebi goster
-      setOrder({ ...order, cancelRequest: { status: 'PENDING', adminNote: null, processedAt: null, reason: cancelReason.trim() } })
+      setOrder({
+        ...order,
+        cancelRequest: {
+          status: "PENDING",
+          adminNote: null,
+          processedAt: null,
+          reason: cancelReason.trim(),
+        },
+      })
     } catch {
-      setError("Iptal talebi gonderilirken hata olustu")
+      setError("İptal talebi gönderilirken hata oluştu")
     } finally {
       setCancelLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => router.push("/")}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Ana Sayfa
-            </Button>
-            <div className="flex items-center gap-2.5">
-              <div className="relative w-10 h-10 flex items-center justify-center">
-                <svg className="w-9 h-9 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-                </svg>
-                <div className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center">
-                  <svg className="w-2.5 h-2.5 text-amber-900" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                  </svg>
-                </div>
-              </div>
-              <span className="text-xl font-extrabold tracking-tight">okultedarigim<span className="text-red-600">.com</span></span>
-            </div>
+    <div className="min-h-screen bg-white overflow-x-clip">
+      <TrackHeader />
+      <main className="relative min-h-screen flex items-start justify-center pt-36 pb-24 px-6 lg:px-8 bg-apple-bg">
+        <div className="w-full max-w-xl flex flex-col items-center">
+          {/* 3D Takip ikonu — kutunun üstünde, ortada, büyükçe */}
+          <div className="relative w-56 h-56 lg:w-64 lg:h-64 mb-10">
+            <Image
+              src="/images/takip.png"
+              alt="Sipariş Takibi"
+              fill
+              sizes="256px"
+              className="object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.18)]"
+              priority
+            />
           </div>
-        </div>
-      </header>
 
-      <main className="container mx-auto px-4 py-8 max-w-2xl">
-        <Card>
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Siparis Takip</CardTitle>
-            <CardDescription>
-              Siparis numaranizi girerek siparisinizin durumunu ogrenin
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSearch} className="space-y-3">
-              <Input
+          {/* Baslik */}
+          <div className="text-center mb-10 max-w-md">
+            <p className="text-[13px] font-medium text-[#10b981] mb-4 tracking-wide uppercase">
+              Sipariş Takibi
+            </p>
+            <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-apple-ink leading-[1.05]">
+              Siparişini <span className="text-gradient-green">sorgula.</span>
+            </h1>
+            <p className="mt-5 text-[17px] text-apple-gray leading-relaxed">
+              Sipariş numaranı gir, durumunu ve teslimat detaylarını anında gör.
+            </p>
+          </div>
+
+          {/* Arama kutusu — çerçevesiz, sadece bg + yumuşak gölge */}
+          <form
+            onSubmit={handleSearch}
+            className="w-full max-w-md bg-white rounded-[28px] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.18)] p-8 space-y-4"
+          >
+            <div>
+              <label htmlFor="orderNumber" className="block text-[13px] font-medium text-apple-ink mb-2">
+                Sipariş Numarası
+              </label>
+              <input
+                id="orderNumber"
                 type="text"
-                placeholder="Siparis No (Orn: ORD-2026-A8K3M9P2)"
+                placeholder="Örn: ORD-2026-A8K3M9P2"
                 value={orderNumber}
-                onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setOrderNumber(e.target.value.toUpperCase())
+                  setError("")
+                }}
+                disabled={loading}
+                className="w-full h-14 px-5 text-[15px] bg-white border border-apple-border rounded-2xl transition-all outline-none font-mono tracking-wider placeholder:text-apple-gray/60 placeholder:font-sans placeholder:tracking-normal focus:border-apple-ink disabled:opacity-60 disabled:cursor-not-allowed"
               />
-              <Button type="submit" className="w-full" disabled={loading || !orderNumber.trim()}>
-                {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                ) : (
-                  <Search className="h-4 w-4 mr-2" />
-                )}
-                Sorgula
-              </Button>
-            </form>
+            </div>
 
             {error && (
-              <div className="mt-4 bg-red-50 text-red-600 p-3 rounded-lg text-sm">
-                {error}
+              <div className="flex items-center gap-2 text-red-600">
+                <WarningCircle weight="fill" className="w-4 h-4 flex-shrink-0" />
+                <span className="text-[13px] font-medium">{error}</span>
               </div>
             )}
-          </CardContent>
-        </Card>
 
-        {/* Siparis Detayi */}
-        {order && (
-          <Card className="mt-6 animate-fade-in">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500">Siparis No</p>
-                  <CardTitle className="text-xl">{order.orderNumber}</CardTitle>
-                </div>
-                <Badge className={`${getStatusInfo(order.status).color} text-white`}>
-                  {getStatusInfo(order.status).icon}
-                  <span className="ml-1">{getStatusInfo(order.status).label}</span>
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Durum Cizgisi */}
-              <div className="relative">
-                <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200" />
-                <div className="space-y-4">
-                  <div className={`relative pl-10 ${order.createdAt ? "text-green-600" : "text-gray-400"}`}>
-                    <div className={`absolute left-2 w-4 h-4 rounded-full ${order.createdAt ? "bg-green-500" : "bg-gray-300"}`} />
-                    <p className="font-medium">Siparis Olusturuldu</p>
-                    <p className="text-sm">{formatDateOrDash(order.createdAt)}</p>
-                  </div>
-                  <div className={`relative pl-10 ${order.paidAt ? "text-green-600" : "text-gray-400"}`}>
-                    <div className={`absolute left-2 w-4 h-4 rounded-full ${order.paidAt ? "bg-green-500" : "bg-gray-300"}`} />
-                    <p className="font-medium">Odeme Alindi</p>
-                    <p className="text-sm">{formatDateOrDash(order.paidAt)}</p>
-                  </div>
-                  {order.deliveryType === "CARGO" ? (
-                    <>
-                      <div className={`relative pl-10 ${order.shippedAt ? "text-green-600" : "text-gray-400"}`}>
-                        <div className={`absolute left-2 w-4 h-4 rounded-full ${order.shippedAt ? "bg-green-500" : "bg-gray-300"}`} />
-                        <p className="font-medium">Kargoya Verildi</p>
-                        <p className="text-sm">{formatDateOrDash(order.shippedAt)}</p>
-                        {order.trackingNo && (
-                          <p className="text-sm mt-1">
-                            Takip No: <span className="font-mono font-medium">{order.trackingNo}</span>
-                          </p>
-                        )}
-                      </div>
-                      <div className={`relative pl-10 ${order.deliveredAt ? "text-green-600" : "text-gray-400"}`}>
-                        <div className={`absolute left-2 w-4 h-4 rounded-full ${order.deliveredAt ? "bg-green-500" : "bg-gray-300"}`} />
-                        <p className="font-medium">Teslim Edildi</p>
-                        <p className="text-sm">{formatDateOrDash(order.deliveredAt)}</p>
-                      </div>
-                    </>
-                  ) : (
-                    <div className={`relative pl-10 ${order.deliveredAt ? "text-green-600" : "text-gray-400"}`}>
-                      <div className={`absolute left-2 w-4 h-4 rounded-full ${order.deliveredAt ? "bg-green-500" : "bg-gray-300"}`} />
-                      <p className="font-medium">Okula Teslim Edildi</p>
-                      <p className="text-sm">{formatDateOrDash(order.deliveredAt)}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
+            <button
+              type="submit"
+              disabled={loading || !orderNumber.trim()}
+              className="w-full h-14 rounded-2xl bg-[#10b981] hover:bg-[#059669] text-white text-[15px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <CircleNotch weight="bold" className="w-5 h-5 animate-spin" />
+                  Sorgulanıyor…
+                </>
+              ) : (
+                <>
+                  <MagnifyingGlass weight="bold" className="w-4 h-4" />
+                  Sorgula
+                </>
+              )}
+            </button>
+          </form>
 
-              <Separator />
-
-              {/* Siparis Bilgileri */}
-              <div className="grid md:grid-cols-2 gap-4 text-sm">
+          {/* Siparis detayi */}
+          {order && statusInfo && (
+            <div className="w-full mt-6 bg-white rounded-[28px] border border-apple-border/60 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.15)] p-8 animate-fade-in">
+              <div className="flex items-start justify-between gap-4 mb-8">
                 <div>
-                  <p className="text-gray-500">Veli</p>
-                  <p className="font-medium">{order.parentName}</p>
-                </div>
-                <div>
-                  <p className="text-gray-500">Ogrenci</p>
-                  <p className="font-medium">{order.studentName}</p>
-                </div>
-                <div>
-                  <p className="text-gray-500">Okul / Sinif</p>
-                  <p className="font-medium">{order.schoolName} - {order.className}</p>
-                </div>
-                <div>
-                  <p className="text-gray-500">Paket</p>
-                  <p className="font-medium">{order.packageName}</p>
-                </div>
-                <div>
-                  <p className="text-gray-500">Odeme Yontemi</p>
-                  <p className="font-medium">
-                    {order.paymentMethod === "CREDIT_CARD" ? "Kredi Karti" : (order.paymentMethod || "-")}
+                  <p className="text-[12px] text-apple-gray uppercase tracking-wide">Sipariş No</p>
+                  <p className="text-xl font-semibold text-apple-ink font-mono tracking-tight mt-1">
+                    {order.orderNumber}
                   </p>
                 </div>
+                <span className={`inline-flex items-center px-3 h-7 rounded-full text-[12px] font-medium ${statusInfo.tone}`}>
+                  {statusInfo.label}
+                </span>
+              </div>
+
+              {/* Durum zaman cizgisi */}
+              <div className="relative pl-6 mb-8">
+                <div className="absolute left-[7px] top-2 bottom-2 w-px bg-apple-border" />
+                <TimelineItem
+                  active={!!order.createdAt}
+                  icon={<CheckCircle weight="fill" className="w-4 h-4" />}
+                  title="Sipariş Oluşturuldu"
+                  date={formatDateOrDash(order.createdAt)}
+                />
+                <TimelineItem
+                  active={!!order.paidAt}
+                  icon={<CheckCircle weight="fill" className="w-4 h-4" />}
+                  title="Ödeme Alındı"
+                  date={formatDateOrDash(order.paidAt)}
+                />
+                {order.deliveryType === "CARGO" ? (
+                  <>
+                    <TimelineItem
+                      active={!!order.shippedAt}
+                      icon={<Truck weight="fill" className="w-4 h-4" />}
+                      title="Kargoya Verildi"
+                      date={formatDateOrDash(order.shippedAt)}
+                      extra={
+                        order.trackingNo ? (
+                          <p className="text-[12px] text-apple-gray mt-1">
+                            Takip No: <span className="font-mono font-medium text-apple-ink">{order.trackingNo}</span>
+                          </p>
+                        ) : null
+                      }
+                    />
+                    <TimelineItem
+                      active={!!order.deliveredAt}
+                      icon={<Package weight="fill" className="w-4 h-4" />}
+                      title="Teslim Edildi"
+                      date={formatDateOrDash(order.deliveredAt)}
+                      last
+                    />
+                  </>
+                ) : (
+                  <TimelineItem
+                    active={!!order.deliveredAt}
+                    icon={<Package weight="fill" className="w-4 h-4" />}
+                    title="Okula Teslim Edildi"
+                    date={formatDateOrDash(order.deliveredAt)}
+                    last
+                  />
+                )}
+              </div>
+
+              <div className="pt-6 border-t border-apple-border/60 grid sm:grid-cols-2 gap-5 text-[14px]">
+                <DetailRow label="Veli" value={order.parentName} />
+                <DetailRow label="Öğrenci" value={order.studentName} />
+                <DetailRow label="Okul / Sınıf" value={`${order.schoolName} · ${order.className}`} />
+                <DetailRow label="Paket" value={order.packageName} />
+                <DetailRow
+                  label="Ödeme Yöntemi"
+                  value={order.paymentMethod === "CREDIT_CARD" ? "Kredi Kartı" : order.paymentMethod || "—"}
+                />
                 <div>
-                  <p className="text-gray-500">Toplam Tutar</p>
-                  <p className="font-medium text-blue-600">{formatPrice(order.totalAmount)} TL</p>
+                  <p className="text-apple-gray text-[12px] uppercase tracking-wide mb-1">Toplam Tutar</p>
+                  <p className="font-semibold text-[#10b981]">{formatPrice(order.totalAmount)} ₺</p>
                   {order.discountCode && order.discountAmount && (
-                    <p className="text-xs text-green-600 mt-0.5">
-                      Indirim: -{formatPrice(order.discountAmount)} TL ({order.discountCode})
+                    <p className="text-[12px] text-apple-gray mt-0.5">
+                      İndirim: −{formatPrice(order.discountAmount)} ₺ ({order.discountCode})
                     </p>
                   )}
                 </div>
               </div>
-            </CardContent>
-            {/* Iptal Talebi Durum Bilgilendirmesi */}
-            {order.cancelRequest && (
-              <div className="px-6 pb-2">
-                {order.cancelRequest.status === 'PENDING' && (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <div className="flex items-start gap-3">
-                      <Clock className="h-5 w-5 text-yellow-600 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-yellow-800">Iptal Talebiniz Inceleniyor</p>
-                        <p className="text-sm text-yellow-700 mt-1">
-                          Talebiniz admin tarafindan degerlendiriliyor. Sonuc hakkinda bilgilendirileceksiniz.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {order.cancelRequest.status === 'REJECTED' && (
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                    <div className="flex items-start gap-3">
-                      <XCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-red-800">Iptal Talebiniz Reddedildi</p>
-                        {order.cancelRequest.adminNote && (
-                          <p className="text-sm text-red-700 mt-1">
-                            <span className="font-medium">Gerekcesi:</span> {order.cancelRequest.adminNote}
-                          </p>
-                        )}
-                        {order.cancelRequest.processedAt && (
-                          <p className="text-xs text-red-500 mt-1">
-                            {formatDateTime(order.cancelRequest.processedAt)}
-                          </p>
-                        )}
-                        <p className="text-sm text-red-600 mt-2">
-                          Isterseniz yeni bir iptal talebi olusturabilirsiniz.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {order.cancelRequest.status === 'APPROVED' && (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium text-green-800">Iptal Talebiniz Onaylandi</p>
-                        <p className="text-sm text-green-700 mt-1">
-                          Siparisiz iptal edilmistir. Iade islemi baslatilmistir.
-                        </p>
-                        {order.cancelRequest.processedAt && (
-                          <p className="text-xs text-green-500 mt-1">
-                            {formatDateTime(order.cancelRequest.processedAt)}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
 
-            <CardFooter className="flex justify-between">
-              <Button variant="outline" onClick={() => setOrder(null)}>
-                Yeni Sorgulama
-              </Button>
-              {/* Iptal butonu - iptal edilebilir durumlarda ve aktif PENDING talep yoksa goster */}
-              {["NEW", "PAYMENT_PENDING", "PAID", "CONFIRMED", "PREPARING"].includes(order.status) &&
-                (!order.cancelRequest || order.cancelRequest.status === 'REJECTED') &&
-                !cancelSuccess && (
-                <Button variant="destructive" size="sm" onClick={() => setCancelDialogOpen(true)}>
-                  {order.cancelRequest?.status === 'REJECTED' ? 'Tekrar Iptal Talebi' : 'Iptal Talebi'}
-                </Button>
+              {/* Iptal talebi durumu */}
+              {order.cancelRequest && (
+                <div className="mt-6">
+                  {order.cancelRequest.status === "PENDING" && (
+                    <InfoBox
+                      tone="yellow"
+                      icon={<Clock weight="fill" className="w-5 h-5 text-yellow-600" />}
+                      title="İptal Talebiniz İnceleniyor"
+                      body="Talebiniz admin tarafından değerlendiriliyor. Sonuç hakkında bilgilendirileceksiniz."
+                    />
+                  )}
+                  {order.cancelRequest.status === "REJECTED" && (
+                    <InfoBox
+                      tone="red"
+                      icon={<XCircle weight="fill" className="w-5 h-5 text-red-600" />}
+                      title="İptal Talebiniz Reddedildi"
+                      body={
+                        <>
+                          {order.cancelRequest.adminNote && (
+                            <p className="text-[13px] text-red-700 mt-1">
+                              <span className="font-medium">Gerekçe:</span> {order.cancelRequest.adminNote}
+                            </p>
+                          )}
+                          {order.cancelRequest.processedAt && (
+                            <p className="text-[12px] text-red-500 mt-1">
+                              {formatDateTime(order.cancelRequest.processedAt)}
+                            </p>
+                          )}
+                          <p className="text-[13px] text-red-600 mt-2">
+                            İsterseniz yeni bir iptal talebi oluşturabilirsiniz.
+                          </p>
+                        </>
+                      }
+                    />
+                  )}
+                  {order.cancelRequest.status === "APPROVED" && (
+                    <InfoBox
+                      tone="green"
+                      icon={<CheckCircle weight="fill" className="w-5 h-5 text-green-600" />}
+                      title="İptal Talebiniz Onaylandı"
+                      body={
+                        <>
+                          <p className="text-[13px] text-green-700 mt-1">
+                            Siparişiniz iptal edilmiştir. İade işlemi başlatılmıştır.
+                          </p>
+                          {order.cancelRequest.processedAt && (
+                            <p className="text-[12px] text-green-500 mt-1">
+                              {formatDateTime(order.cancelRequest.processedAt)}
+                            </p>
+                          )}
+                        </>
+                      }
+                    />
+                  )}
+                </div>
               )}
-            </CardFooter>
-          </Card>
-        )}
 
-        {/* Iptal Talebi Dialog */}
-        <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Siparis Iptal Talebi</DialogTitle>
-              <DialogDescription>
-                Iptal talebiniz admin tarafindan incelenecektir.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="py-4">
-              <p className="text-sm text-gray-500 mb-2">
-                Siparis No: <span className="font-mono font-medium">{order?.orderNumber}</span>
+              <div className="mt-8 flex items-center justify-between gap-3">
+                <button
+                  onClick={() => setOrder(null)}
+                  className="text-[13px] font-medium text-apple-gray hover:text-apple-ink transition-colors"
+                >
+                  Yeni sorgulama
+                </button>
+                {["NEW", "PAYMENT_PENDING", "PAID", "CONFIRMED", "PREPARING"].includes(order.status) &&
+                  (!order.cancelRequest || order.cancelRequest.status === "REJECTED") &&
+                  !cancelSuccess && (
+                    <button
+                      onClick={() => setCancelDialogOpen(true)}
+                      className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-red-200 text-red-600 hover:bg-red-50 text-[13px] font-medium transition-colors"
+                    >
+                      {order.cancelRequest?.status === "REJECTED" ? "Tekrar iptal talebi" : "İptal talebi"}
+                    </button>
+                  )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Iptal talebi modal */}
+        {cancelDialogOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/40 backdrop-blur-sm">
+            <div className="w-full max-w-md bg-white rounded-[28px] border border-apple-border/60 shadow-2xl p-8">
+              <h3 className="text-xl font-semibold text-apple-ink tracking-tight">Sipariş İptal Talebi</h3>
+              <p className="mt-2 text-[14px] text-apple-gray">
+                İptal talebiniz admin tarafından incelenecektir.
               </p>
-              <Textarea
-                placeholder="Iptal nedeninizi yazin..."
+              <p className="mt-4 text-[13px] text-apple-gray">
+                Sipariş No: <span className="font-mono font-medium text-apple-ink">{order?.orderNumber}</span>
+              </p>
+              <textarea
+                placeholder="İptal nedeninizi yazın…"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 rows={4}
+                className="mt-4 w-full px-4 py-3 text-[14px] bg-white border border-apple-border rounded-2xl outline-none focus:border-apple-ink resize-none"
               />
+              <div className="mt-6 flex items-center justify-end gap-2">
+                <button
+                  onClick={() => setCancelDialogOpen(false)}
+                  disabled={cancelLoading}
+                  className="h-10 px-4 rounded-full border border-apple-border text-apple-ink text-[13px] font-medium hover:border-apple-ink transition-colors disabled:opacity-50"
+                >
+                  Vazgeç
+                </button>
+                <button
+                  onClick={handleCancelRequest}
+                  disabled={cancelLoading || !cancelReason.trim()}
+                  className="h-10 px-5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[13px] font-medium transition-colors disabled:opacity-50 inline-flex items-center gap-2"
+                >
+                  {cancelLoading && <CircleNotch weight="bold" className="w-4 h-4 animate-spin" />}
+                  İptal talebi gönder
+                </button>
+              </div>
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setCancelDialogOpen(false)} disabled={cancelLoading}>
-                Vazgec
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={handleCancelRequest}
-                disabled={cancelLoading || !cancelReason.trim()}
-              >
-                {cancelLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                ) : null}
-                Iptal Talebi Gonder
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          </div>
+        )}
       </main>
+    </div>
+  )
+}
+
+// ==================== TRACK HEADER ====================
+function TrackHeader() {
+  const navLinks = [
+    { label: "Nasıl Çalışır", href: "/#nasil-calisir" },
+    { label: "Referanslar", href: "/#referanslar" },
+    { label: "S.S.S", href: "/#sss" },
+    { label: "Sipariş Takibi", href: "/siparis-takip" },
+  ]
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="pointer-events-auto flex items-center gap-6 lg:gap-8 h-12 pl-5 pr-6 rounded-full backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+            <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="okultedarigim.com ana sayfa">
+              <span className="text-[15px] font-semibold tracking-tight text-apple-ink">
+                okultedarigim
+                <span className="text-apple-blue">.com</span>
+              </span>
+            </Link>
+            <nav className="hidden lg:flex items-center gap-7">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-[13px] font-normal text-apple-ink/80 hover:text-apple-ink transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <div className="pointer-events-auto flex items-center h-12 pl-1.5 pr-1.5 rounded-full backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-apple-ink/80 hover:text-apple-ink text-[13px] font-medium transition-colors"
+            >
+              <ArrowLeft weight="regular" className="w-4 h-4" />
+              Ana Sayfaya Dön
+            </Link>
+          </div>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+// ==================== TIMELINE ITEM ====================
+function TimelineItem({
+  active,
+  icon,
+  title,
+  date,
+  extra,
+  last,
+}: {
+  active: boolean
+  icon: React.ReactNode
+  title: string
+  date: string
+  extra?: React.ReactNode
+  last?: boolean
+}) {
+  return (
+    <div className={`relative ${last ? "" : "pb-5"}`}>
+      <div
+        className={`absolute -left-6 top-0 w-4 h-4 rounded-full flex items-center justify-center ${
+          active ? "bg-[#10b981] text-white" : "bg-apple-border text-white"
+        }`}
+      >
+        {icon}
+      </div>
+      <p className={`text-[14px] font-medium ${active ? "text-apple-ink" : "text-apple-gray"}`}>{title}</p>
+      <p className="text-[12px] text-apple-gray mt-0.5">{date}</p>
+      {extra}
+    </div>
+  )
+}
+
+// ==================== DETAIL ROW ====================
+function DetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-apple-gray text-[12px] uppercase tracking-wide mb-1">{label}</p>
+      <p className="font-medium text-apple-ink">{value}</p>
+    </div>
+  )
+}
+
+// ==================== INFO BOX ====================
+function InfoBox({
+  tone,
+  icon,
+  title,
+  body,
+}: {
+  tone: "yellow" | "red" | "green"
+  icon: React.ReactNode
+  title: string
+  body: React.ReactNode
+}) {
+  const toneClasses = {
+    yellow: "bg-yellow-50 border-yellow-200 text-yellow-800",
+    red: "bg-red-50 border-red-200 text-red-800",
+    green: "bg-green-50 border-green-200 text-green-800",
+  }[tone]
+
+  return (
+    <div className={`border rounded-2xl p-4 ${toneClasses}`}>
+      <div className="flex items-start gap-3">
+        {icon}
+        <div className="flex-1">
+          <p className="font-medium text-[14px]">{title}</p>
+          {typeof body === "string" ? <p className="text-[13px] mt-1 opacity-80">{body}</p> : body}
+        </div>
+      </div>
     </div>
   )
 }

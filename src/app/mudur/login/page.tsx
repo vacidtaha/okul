@@ -2,11 +2,9 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, Eye, EyeOff } from "lucide-react"
+import Link from "next/link"
+import Image from "next/image"
+import { ArrowLeft, ArrowRight, Eye, EyeSlash, LockSimple, WarningCircle } from "@phosphor-icons/react"
 
 export default function MudurLoginPage() {
   const router = useRouter()
@@ -31,109 +29,189 @@ export default function MudurLoginPage() {
       const data = await res.json()
 
       if (!res.ok) {
-        setError(data.error || "Giris yapilamadi")
+        setError(data.error || "Giriş yapılamadı")
         return
       }
 
       router.push("/mudur")
       router.refresh()
-
     } catch {
-      setError("Bir hata olustu. Lutfen tekrar deneyin.")
+      setError("Bir hata oluştu. Lütfen tekrar deneyin.")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="relative w-10 h-10 flex items-center justify-center">
-              <svg className="w-9 h-9 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-              </svg>
-              <div className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center">
-                <svg className="w-2.5 h-2.5 text-amber-900" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                </svg>
-              </div>
-            </div>
-            <span className="text-xl font-extrabold tracking-tight">
-              <span className="text-gray-900">okultedarigim</span><span className="text-red-600">.com</span>
-            </span>
-          </div>
-          <CardTitle className="text-2xl">Mudur Girisi</CardTitle>
-          <CardDescription>
-            Okul yonetim paneline erisim icin giris yapin
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">E-posta</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="mudur@okul.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={loading}
-                required
+    <div className="min-h-screen bg-white overflow-x-clip">
+      <LoginHeader />
+      <main>
+        <section className="min-h-screen grid lg:grid-cols-2 bg-white">
+          {/* Sol: 3D signin ikonu — mobilde gizli */}
+          <div className="relative hidden lg:flex items-center justify-center bg-apple-panel lg:min-h-screen px-6 py-24">
+            <div className="relative w-full max-w-md aspect-square">
+              <Image
+                src="/images/signin.png"
+                alt="Giriş"
+                fill
+                sizes="(max-width: 1024px) 80vw, 40vw"
+                className="object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.18)]"
+                priority
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Sifre</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Sifreniz"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={loading}
-                  required
-                />
+          </div>
+
+          {/* Sag: Giris formu */}
+          <div className="flex items-center justify-center min-h-screen px-6 py-24">
+            <div className="w-full max-w-md">
+              <div className="mb-10">
+                <p className="text-[13px] font-medium text-[#10b981] mb-4 tracking-wide uppercase">
+                  Okul Paneli
+                </p>
+                <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-apple-ink leading-[1.05]">
+                  <span className="text-gradient-green">Lütfen</span> giriş yapın.
+                </h1>
+                <p className="mt-5 text-[17px] text-apple-gray leading-relaxed">
+                  Okul yönetim paneline erişmek için müdür hesabınızla giriş yapın.
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <label htmlFor="email" className="block text-[13px] font-medium text-apple-ink mb-2">
+                    E-posta
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    placeholder="mudur@okul.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={loading}
+                    required
+                    className="w-full h-14 px-5 text-[17px] bg-white border border-apple-border rounded-2xl transition-all outline-none placeholder:text-apple-gray/60 focus:border-apple-ink disabled:opacity-60 disabled:cursor-not-allowed"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="password" className="block text-[13px] font-medium text-apple-ink mb-2">
+                    Şifre
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Şifreniz"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      disabled={loading}
+                      required
+                      className="w-full h-14 px-5 pr-14 text-[17px] bg-white border border-apple-border rounded-2xl transition-all outline-none placeholder:text-apple-gray/60 focus:border-apple-ink disabled:opacity-60 disabled:cursor-not-allowed"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-5 top-1/2 -translate-y-1/2 text-apple-gray hover:text-apple-ink transition-colors"
+                      aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
+                    >
+                      {showPassword ? (
+                        <EyeSlash weight="regular" className="w-5 h-5" />
+                      ) : (
+                        <Eye weight="regular" className="w-5 h-5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="flex items-center gap-2 text-red-600">
+                    <WarningCircle weight="fill" className="w-4 h-4 flex-shrink-0" />
+                    <span className="text-[13px] font-medium">{error}</span>
+                  </div>
+                )}
+
                 <button
-                  type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  onClick={() => setShowPassword(!showPassword)}
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-14 rounded-2xl bg-[#10b981] hover:bg-[#059669] text-white text-[15px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {loading ? (
+                    <>
+                      <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                      Giriş yapılıyor…
+                    </>
+                  ) : (
+                    <>
+                      Giriş yap
+                      <ArrowRight weight="bold" className="w-4 h-4" />
+                    </>
+                  )}
                 </button>
+              </form>
+
+              <div className="mt-10 flex items-center gap-2 text-[12px] text-apple-gray">
+                <LockSimple weight="regular" className="w-3.5 h-3.5" />
+                256-bit SSL · Şifreli bağlantı
               </div>
             </div>
-
-            {error && (
-              <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm">
-                {error}
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full bg-red-600 hover:bg-red-700"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Giris Yapiliyor...
-                </>
-              ) : (
-                "Giris Yap"
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center text-sm text-gray-500">
-            <a href="/" className="hover:text-red-600">
-              Ana Sayfaya Don
-            </a>
           </div>
-        </CardContent>
-      </Card>
+        </section>
+      </main>
     </div>
+  )
+}
+
+// ==================== LOGIN HEADER ====================
+// Ana sayfa ile ayni floating pill stili: solda logo + nav,
+// sagda tek buton "Ana Sayfaya Dön".
+function LoginHeader() {
+  const navLinks = [
+    { label: 'Nasıl Çalışır', href: '/#nasil-calisir' },
+    { label: 'Referanslar', href: '/#referanslar' },
+    { label: 'S.S.S', href: '/#sss' },
+    { label: 'Sipariş Takibi', href: '/siparis-takip' },
+  ]
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          {/* Sol pill — logo + nav */}
+          <div className="pointer-events-auto flex items-center gap-6 lg:gap-8 h-12 pl-5 pr-6 rounded-full backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+            <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="okultedarigim.com ana sayfa">
+              <span className="text-[15px] font-semibold tracking-tight text-apple-ink">
+                okultedarigim
+                <span className="text-apple-blue">.com</span>
+              </span>
+            </Link>
+            <nav className="hidden lg:flex items-center gap-7">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-[13px] font-normal text-apple-ink/80 hover:text-apple-ink transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* Sag pill — Ana Sayfaya Don */}
+          <div className="pointer-events-auto flex items-center h-12 pl-1.5 pr-1.5 rounded-full backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-apple-ink/80 hover:text-apple-ink text-[13px] font-medium transition-colors"
+            >
+              <ArrowLeft weight="regular" className="w-4 h-4" />
+              Ana Sayfaya Dön
+            </Link>
+          </div>
+        </div>
+      </div>
+    </header>
   )
 }

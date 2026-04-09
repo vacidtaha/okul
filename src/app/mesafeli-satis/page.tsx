@@ -1,107 +1,187 @@
 import Link from 'next/link'
+import { ArrowLeft } from '@phosphor-icons/react/dist/ssr'
 
 export default function MesafeliSatisPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="relative w-10 h-10 flex items-center justify-center">
-              <svg className="w-9 h-9 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-              </svg>
-              <div className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center">
-                <svg className="w-2.5 h-2.5 text-amber-900" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                </svg>
-              </div>
-            </div>
-            <span className="text-xl font-extrabold tracking-tight">
-              <span className="text-gray-900">okultedarigim</span><span className="text-red-600">.com</span>
-            </span>
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen bg-white overflow-x-clip">
+      <LegalHeader />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">Mesafeli Satis Sozlesmesi</h1>
-
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 space-y-6 text-gray-700 leading-relaxed">
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">1. TARAFLAR</h2>
-            <p>
-              Isbu Mesafeli Satis Sozlesmesi, asagidaki taraflar arasinda ve asagida belirtilen hukum ve sartlar
-              cercevesinde akdedilmistir.
+      <main className="pt-36 pb-24 px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto">
+          {/* Header */}
+          <div className="mb-16">
+            <p className="text-[13px] font-medium text-apple-gray mb-5 tracking-wide uppercase">
+              Yasal
             </p>
-            <p className="mt-2"><strong>SATICI:</strong> OkulTedarigim</p>
-            <p><strong>ALICI:</strong> Siparis formunda bilgileri bulunan kisi</p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">2. KONU</h2>
-            <p>
-              Isbu sozlesmenin konusu, ALICI&apos;nin SATICI&apos;ya ait internet sitesinden elektronik ortamda
-              siparisini verdigi asagida nitelikleri ve satis fiyati belirtilen urunun satisi ve teslimi ile
-              ilgili olarak 6502 sayili Tuketicinin Korunmasi Hakkinda Kanun ve Mesafeli Sozlesmeler Yonetmeligi
-              hukumleri geregi taraflarin hak ve yukumluluklerinin saptanmasidir.
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-apple-ink leading-[1.05]">
+              Mesafeli satış sözleşmesi
+            </h1>
+            <p className="mt-6 text-lg lg:text-xl text-apple-gray leading-relaxed">
+              6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği
+              uyarınca hazırlanmış; tarafların hak ve yükümlülüklerini düzenleyen sözleşme metni.
             </p>
-          </section>
+          </div>
 
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">3. URUN BILGILERI</h2>
-            <p>
-              Malin/Urunun/Hizmetin turu, miktari, marka/modeli, rengi, adedi, satis bedeli, odeme sekli
-              siparis formunda ve siparis onay e-postasinda belirtilmistir.
+          {/* Content — kutusuz, sade tipografi */}
+          <div className="space-y-14 text-[17px] text-apple-gray leading-relaxed">
+            <Section title="1. Taraflar">
+              <p>
+                İşbu Mesafeli Satış Sözleşmesi, aşağıdaki taraflar arasında ve aşağıda belirtilen
+                hüküm ve şartlar çerçevesinde akdedilmiştir.
+              </p>
+              <p className="mt-3">
+                <span className="text-apple-ink font-medium">Satıcı:</span> OkulTedarigim
+              </p>
+              <p>
+                <span className="text-apple-ink font-medium">Alıcı:</span> Sipariş formunda
+                bilgileri bulunan kişi.
+              </p>
+            </Section>
+
+            <Section title="2. Konu">
+              <p>
+                İşbu sözleşmenin konusu; Alıcı&apos;nın, Satıcı&apos;ya ait internet sitesinden
+                elektronik ortamda siparişini verdiği, nitelikleri ve satış fiyatı belirtilen
+                ürünün satışı ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması
+                Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereği tarafların
+                hak ve yükümlülüklerinin saptanmasıdır.
+              </p>
+            </Section>
+
+            <Section title="3. Ürün Bilgileri">
+              <p>
+                Malın/ürünün/hizmetin türü, miktarı, marka/modeli, adedi, satış bedeli ve ödeme
+                şekli; sipariş formunda ve sipariş onay e-postasında belirtilmiştir.
+              </p>
+            </Section>
+
+            <Section title="4. Genel Hükümler">
+              <p>
+                Alıcı; Satıcı&apos;ya ait internet sitesinde satış sözleşmesine konu ürünün temel
+                nitelikleri, satış fiyatı, ödeme şekli ve teslimata ilişkin ön bilgileri okuyup
+                bilgi sahibi olduğunu, elektronik ortamda gerekli teyidi verdiğini kabul, beyan
+                ve taahhüt eder.
+              </p>
+            </Section>
+
+            <Section title="5. Cayma Hakkı">
+              <p>
+                Alıcı; satın aldığı ürünün kendisine veya gösterdiği adresteki kişi/kuruluşa
+                teslim tarihinden itibaren 14 (ondört) gün içinde herhangi bir gerekçe
+                göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir.
+                Cayma hakkının kullanılabilmesi için ürünün kullanılmamış ve ambalajının
+                açılmamış olması gerekir.
+              </p>
+            </Section>
+
+            <Section title="6. Teslimat">
+              <p>
+                Sipariş onayının ardından en geç 30 (otuz) gün içinde teslimat gerçekleştirilir.
+                Teslimat seçenekleri:
+              </p>
+              <List
+                items={[
+                  'Okula toplu teslim — okul tarafından belirlenen tarihte',
+                  'Kargo ile eve teslim — 2-3 iş günü içinde',
+                ]}
+              />
+            </Section>
+
+            <Section title="7. Ödeme ve İade">
+              <p>
+                Ödeme; kredi kartı ile online olarak, 3D Secure altyapısı üzerinden yapılır.
+                İade talepleri, teslim tarihinden itibaren 14 gün içinde yapılabilir. İadesi
+                onaylanan siparişlerin bedeli, ödemenin yapıldığı karta 14 iş günü içinde iade
+                edilir.
+              </p>
+            </Section>
+
+            <Section title="8. Yetkili Mahkeme">
+              <p>
+                İşbu sözleşmeden doğan uyuşmazlıklarda, Gümrük ve Ticaret Bakanlığı&apos;nca ilan
+                edilen değere kadar Tüketici Hakem Heyetleri; bu değerin üzerindeki
+                uyuşmazlıklarda ise Tüketici Mahkemeleri yetkilidir.
+              </p>
+            </Section>
+
+            <p className="text-[13px] text-apple-gray/80 pt-10 border-t border-apple-border/60">
+              Bu sözleşme, sipariş tarihinde elektronik ortamda taraflarca okunup kabul
+              edilmiştir. Son güncelleme tarihi: Şubat 2026
             </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">4. GENEL HUKUMLER</h2>
-            <p>
-              ALICI, SATICI&apos;ya ait internet sitesinde satis sozlesmesine konu urunun temel nitelikleri,
-              satis fiyati ve odeme sekli ile teslimata iliskin on bilgileri okuyup, bilgi sahibi oldugunu,
-              elektronik ortamda gerekli teyidi verdigi kabul, beyan ve taahhut eder.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">5. CAYMA HAKKI</h2>
-            <p>
-              ALICI, satin aldigi urunun kendisine veya gosterdigi adresteki kisi/kuruluslara teslim tarihinden
-              itibaren 14 (ondort) gun icinde herhangi bir gerekce gostermeksizin ve cezai sart odemeksizin
-              sozlesmeden cayma hakkina sahiptir.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">6. TESLIMAT</h2>
-            <p>
-              Siparis onayinin ardinda en gec 30 (otuz) gun icinde teslimat gerceklestirilir.
-              Teslimat, okula teslim veya kargo ile eve teslim seklinde yapilabilir.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">7. ODEME VE IADE</h2>
-            <p>
-              Odeme, kredi karti ile online olarak yapilir. Iade talepleri, siparis tarihinden itibaren
-              14 gun icinde yapilabilir. Iade onaylanan siparislerin bedeli, odeme yapilan araca 14 is gunu
-              icinde iade edilir.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">8. YETKILI MAHKEME</h2>
-            <p>
-              Isbu sozlesmeden dogan uyusmazliklarda, Tuketici Hakem Heyetleri ve Tuketici Mahkemeleri yetkilidir.
-            </p>
-          </section>
-
-          <p className="text-sm text-gray-500 pt-4 border-t border-gray-200">
-            Bu sozlesme, siparis tarihinde elektronik ortamda taraflarca okunup kabul edilmistir.
-          </p>
+          </div>
         </div>
       </main>
     </div>
+  )
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-2xl md:text-3xl font-semibold text-apple-ink tracking-tight mb-4">
+        {title}
+      </h2>
+      <div className="space-y-3">{children}</div>
+    </section>
+  )
+}
+
+function List({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-3 space-y-2">
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-3">
+          <span className="mt-[11px] w-1 h-1 rounded-full bg-apple-ink/40 flex-shrink-0" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// ==================== LEGAL HEADER ====================
+function LegalHeader() {
+  const navLinks = [
+    { label: 'Nasıl Çalışır', href: '/#nasil-calisir' },
+    { label: 'Referanslar', href: '/#referanslar' },
+    { label: 'S.S.S', href: '/#sss' },
+    { label: 'Sipariş Takibi', href: '/siparis-takip' },
+  ]
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="pointer-events-auto flex items-center gap-6 lg:gap-8 h-12 pl-5 pr-6 rounded-full backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+            <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="okultedarigim.com ana sayfa">
+              <span className="text-[15px] font-semibold tracking-tight text-apple-ink">
+                okultedarigim
+                <span className="text-apple-blue">.com</span>
+              </span>
+            </Link>
+            <nav className="hidden lg:flex items-center gap-7">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-[13px] font-normal text-apple-ink/80 hover:text-apple-ink transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <div className="pointer-events-auto flex items-center h-12 pl-1.5 pr-1.5 rounded-full backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-apple-ink/80 hover:text-apple-ink text-[13px] font-medium transition-colors"
+            >
+              <ArrowLeft weight="regular" className="w-4 h-4" />
+              Ana Sayfaya Dön
+            </Link>
+          </div>
+        </div>
+      </div>
+    </header>
   )
 }

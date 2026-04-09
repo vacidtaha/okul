@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
+import { ArrowLeft, ArrowRight, Buildings, CheckCircle, LockSimple, WarningCircle } from '@phosphor-icons/react'
 
 // Sinif kartlari icin gorsel arka plan listesi (public/images/class-bg/)
 const CLASS_BG_VARIANTS = [
@@ -42,13 +43,9 @@ interface SchoolData {
 
 export default function SiparisPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50/30 to-purple-50/50 relative">
-      {/* Decorative Blobs */}
-      <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-blue-200/20 rounded-full blur-[120px] -translate-x-1/2" />
-      <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-purple-200/20 rounded-full blur-[120px] translate-x-1/3" />
-
+    <div className="min-h-screen bg-white overflow-x-clip">
       <OrderHeader />
-      <main className="relative z-10 min-h-[calc(100vh-80px)] flex flex-col items-center justify-center px-4 py-12">
+      <main className="relative">
         <SchoolPasswordFlow />
       </main>
     </div>
@@ -56,38 +53,49 @@ export default function SiparisPage() {
 }
 
 // ==================== ORDER HEADER ====================
+// Ana sayfa ile ayni floating pill stili: solda logo + nav,
+// sagda tek buton "Ana Sayfaya Dön".
 function OrderHeader() {
+  const navLinks = [
+    { label: 'Nasıl Çalışır', href: '/#nasil-calisir' },
+    { label: 'Referanslar', href: '/#referanslar' },
+    { label: 'S.S.S', href: '/#sss' },
+    { label: 'Sipariş Takibi', href: '/siparis-takip' },
+  ]
+
   return (
-    <header className="relative z-20 bg-white/80 backdrop-blur-md border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="relative w-10 h-10 flex items-center justify-center">
-              <svg className="w-9 h-9 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-              </svg>
-              <div className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center">
-                <svg className="w-2.5 h-2.5 text-amber-900" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                </svg>
-              </div>
-            </div>
-            <span className="text-xl font-extrabold tracking-tight">
-              <span className="text-gray-900">okultedarigim</span><span className="text-red-600">.com</span>
-            </span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/siparis-takip" className="text-sm text-gray-600 hover:text-blue-600 flex items-center gap-2 transition-colors">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-              </svg>
-              Siparis Takip
+    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          {/* Sol pill — logo + nav */}
+          <div className="pointer-events-auto flex items-center gap-6 lg:gap-8 h-12 pl-5 pr-6 rounded-full backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+            <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="okultedarigim.com ana sayfa">
+              <span className="text-[15px] font-semibold tracking-tight text-apple-ink">
+                okultedarigim
+                <span className="text-apple-blue">.com</span>
+              </span>
             </Link>
-            <Link href="/" className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-2 transition-colors">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              Ana Sayfa
+            <nav className="hidden lg:flex items-center gap-7">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-[13px] font-normal text-apple-ink/80 hover:text-apple-ink transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* Sag pill — Ana Sayfaya Don */}
+          <div className="pointer-events-auto flex items-center h-12 pl-1.5 pr-1.5 rounded-full backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-apple-ink/80 hover:text-apple-ink text-[13px] font-medium transition-colors"
+            >
+              <ArrowLeft weight="regular" className="w-4 h-4" />
+              Ana Sayfaya Dön
             </Link>
           </div>
         </div>
@@ -108,7 +116,7 @@ function SchoolPasswordFlow() {
     e.preventDefault()
 
     if (!password.trim()) {
-      setErrorMessage('Lutfen okul sifrenizi girin')
+      setErrorMessage('Lütfen okul şifrenizi girin')
       return
     }
 
@@ -125,21 +133,19 @@ function SchoolPasswordFlow() {
       const data = await res.json()
 
       if (!res.ok) {
-        setErrorMessage(data.error || 'Gecersiz okul sifresi')
+        setErrorMessage(data.error || 'Geçersiz okul şifresi')
         setIsValidating(false)
         return
       }
 
-      // Basarili - okul bilgilerini kaydet, sinif secim ekranini goster
       setSchoolData({
         schoolId: data.schoolId,
         schoolName: data.schoolName,
         deliveryType: data.deliveryType,
         classes: data.classes
       })
-
     } catch {
-      setErrorMessage('Bir hata olustu. Lutfen tekrar deneyin.')
+      setErrorMessage('Bir hata oluştu. Lütfen tekrar deneyin.')
     } finally {
       setIsValidating(false)
     }
@@ -148,7 +154,6 @@ function SchoolPasswordFlow() {
   const handleClassSelect = (cls: ClassOption) => {
     if (!schoolData || !cls.package) return
 
-    // Sinif bilgilerini sessionStorage'a kaydet ve yonlendir
     sessionStorage.setItem('classData', JSON.stringify({
       classId: cls.id,
       className: cls.name,
@@ -161,33 +166,33 @@ function SchoolPasswordFlow() {
     router.push(`/paket/${cls.id}`)
   }
 
-  // Sinif secim ekrani
+  // ========== SINIF SECIM EKRANI ==========
   if (schoolData) {
     return (
-      <div className="w-full max-w-5xl">
-        <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-8 lg:p-10 border border-gray-100/50">
-          {/* Okul Bilgisi */}
-          <div className="flex items-center gap-3 mb-6 p-4 bg-blue-50 rounded-2xl">
-            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
-              </svg>
+      <section className="min-h-screen pt-32 pb-20 px-6 lg:px-8 bg-apple-bg">
+        <div className="max-w-6xl mx-auto">
+          {/* Okul bilgisi */}
+          <div className="mb-10 flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-apple-panel flex items-center justify-center">
+              <Buildings weight="regular" className="w-6 h-6 text-apple-ink" />
             </div>
             <div>
-              <p className="font-bold text-gray-900">{schoolData.schoolName}</p>
-              <p className="text-sm text-gray-500">
-                {schoolData.deliveryType === 'CARGO' ? 'Kargo ile Teslim' : 'Okula Teslim'}
+              <p className="text-[15px] font-semibold text-apple-ink">{schoolData.schoolName}</p>
+              <p className="text-[13px] text-apple-gray">
+                {schoolData.deliveryType === 'CARGO' ? 'Kargo ile teslim' : 'Okula teslim'}
               </p>
             </div>
           </div>
 
           {/* Baslik */}
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-1">Sinif Seciniz</h2>
-            <p className="text-gray-500 text-sm">Ogrencinizin sinifini secin</p>
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-apple-ink leading-[1.05]">
+              Sınıfını <span className="text-gradient-green">seç.</span>
+            </h2>
+            <p className="mt-4 text-lg text-apple-gray">Öğrencinizin sınıfını seçin, paketi görüntüleyin.</p>
           </div>
 
-          {/* Sinif Grid */}
+          {/* Sinif grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {schoolData.classes.map((cls, idx) => {
               const variant = CLASS_BG_VARIANTS[idx % CLASS_BG_VARIANTS.length]
@@ -195,67 +200,59 @@ function SchoolPasswordFlow() {
                 <button
                   key={cls.id}
                   onClick={() => handleClassSelect(cls)}
-                  className="group relative text-left rounded-2xl overflow-hidden border-2 border-gray-100 hover:border-blue-400 hover:shadow-xl hover:-translate-y-1 transition-all bg-white"
+                  className="group relative text-left rounded-[28px] overflow-hidden border border-apple-border/60 bg-white shadow-[0_12px_32px_-20px_rgba(0,0,0,0.15)] hover:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-all"
                 >
-                  {/* Gorsel */}
                   <div className="relative w-full aspect-[16/9] overflow-hidden">
                     <Image
                       src={`/images/class-bg/${variant}.png`}
-                      alt={`${cls.name} sinifi`}
+                      alt={`${cls.name} sınıfı`}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-4 right-4">
-                      <p className="text-white font-bold text-lg drop-shadow-md">{cls.name} Sinifi</p>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                    <div className="absolute bottom-4 left-5 right-5">
+                      <p className="text-white font-semibold text-xl tracking-tight drop-shadow-md">{cls.name} Sınıfı</p>
                     </div>
                   </div>
 
-                  {/* Bilgi */}
-                  <div className="p-4 space-y-3">
+                  <div className="p-6 space-y-4">
                     {cls.package && (
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-gray-700 line-clamp-1">{cls.package.name}</p>
-                        <span className="text-lg font-bold text-blue-700 group-hover:text-blue-800 whitespace-nowrap">
-                          {Number(cls.package.price).toFixed(2)} TL
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[14px] font-medium text-apple-ink line-clamp-1">{cls.package.name}</p>
+                        <span className="text-lg font-semibold text-[#10b981] whitespace-nowrap">
+                          {Number(cls.package.price).toFixed(2)} ₺
                         </span>
                       </div>
                     )}
 
                     {cls.package && cls.package.items.length > 0 && (
-                      <div className="pt-3 border-t border-gray-100">
-                        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-                          Paket Icerigi
+                      <div className="pt-4 border-t border-apple-border/60">
+                        <p className="text-[11px] font-semibold text-apple-gray uppercase tracking-wide mb-2">
+                          Paket içeriği
                         </p>
-                        <div className="space-y-1 max-h-24 overflow-hidden">
+                        <div className="space-y-1.5">
                           {cls.package.items.slice(0, 4).map((item) => (
                             <div key={item.id} className="flex items-center gap-2">
-                              <div className="w-3 h-3 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                                <svg className="w-2 h-2 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                </svg>
-                              </div>
-                              <span className="text-xs text-gray-600 line-clamp-1">
-                                {item.quantity > 1 && <span className="font-medium text-gray-800">{item.quantity}x </span>}
+                              <CheckCircle weight="fill" className="w-3.5 h-3.5 text-[#10b981] flex-shrink-0" />
+                              <span className="text-[13px] text-apple-gray line-clamp-1">
+                                {item.quantity > 1 && <span className="font-medium text-apple-ink">{item.quantity}× </span>}
                                 {item.name}
                               </span>
                             </div>
                           ))}
                           {cls.package.items.length > 4 && (
-                            <p className="text-[11px] text-gray-400 italic pl-5">
-                              +{cls.package.items.length - 4} urun daha
+                            <p className="text-[12px] text-apple-gray/80 italic pl-5">
+                              +{cls.package.items.length - 4} ürün daha
                             </p>
                           )}
                         </div>
                       </div>
                     )}
 
-                    <div className="pt-2 flex items-center justify-end text-blue-600 group-hover:text-blue-700 text-sm font-semibold gap-1">
-                      <span>Paketi Goruntule</span>
-                      <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                      </svg>
+                    <div className="pt-2 flex items-center justify-end text-[#10b981] text-[13px] font-medium gap-1">
+                      Paketi görüntüle
+                      <ArrowRight weight="bold" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </div>
                 </button>
@@ -263,127 +260,109 @@ function SchoolPasswordFlow() {
             })}
           </div>
 
-          {/* Geri Butonu */}
           <button
             onClick={() => { setSchoolData(null); setPassword('') }}
-            className="w-full mt-6 text-sm text-gray-500 hover:text-gray-700 flex items-center justify-center gap-2 transition-colors"
+            className="mt-10 mx-auto flex items-center gap-2 text-[13px] text-apple-gray hover:text-apple-ink transition-colors"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Farkli bir okul sifresi girin
+            <ArrowLeft weight="regular" className="w-4 h-4" />
+            Farklı bir okul şifresi girin
           </button>
         </div>
-      </div>
+      </section>
     )
   }
 
-  // Sifre giris ekrani
+  // ========== SIFRE GIRIS EKRANI — iki sutun ==========
   return (
-    <div className="w-full max-w-md">
-      <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-8 lg:p-10 border border-gray-100/50">
-        <div className="flex justify-center mb-6">
-          <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center">
-            <svg className="w-10 h-10 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
-            </svg>
-          </div>
+    <section className="min-h-screen grid lg:grid-cols-2 bg-white">
+      {/* Sol: 3D siparis ikonu — mobilde gizli */}
+      <div className="relative hidden lg:flex items-center justify-center bg-apple-panel lg:min-h-screen px-6 py-24">
+        <div className="relative w-full max-w-md aspect-square">
+          <Image
+            src="/images/pass.png"
+            alt="Şifre"
+            fill
+            sizes="(max-width: 1024px) 80vw, 40vw"
+            className="object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.18)]"
+            priority
+          />
         </div>
-
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Okul Sifrenizi Girin</h1>
-          <p className="text-gray-500">Okulunuzdan aldiginiz sifre ile devam edin</p>
-        </div>
-
-        <form onSubmit={handlePasswordSubmit} className="space-y-6">
-          <div>
-            <label htmlFor="schoolPassword" className="block text-sm font-medium text-gray-700 mb-2">
-              Okul Sifresi
-            </label>
-            <input
-              id="schoolPassword"
-              type="text"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value.toUpperCase())
-                setErrorMessage('')
-              }}
-              placeholder="Orn: ATATURK2024"
-              disabled={isValidating}
-              className={`w-full px-5 py-4 text-lg border-2 rounded-2xl transition-all outline-none font-mono tracking-wider text-center ${
-                errorMessage
-                  ? 'border-red-300 bg-red-50 focus:border-red-500'
-                  : 'border-gray-200 bg-gray-50/50 focus:border-blue-500 focus:bg-white'
-              } disabled:opacity-60 disabled:cursor-not-allowed`}
-              autoComplete="off"
-              autoFocus
-            />
-            {errorMessage && (
-              <div className="mt-3 flex items-center gap-2 text-red-600">
-                <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-                </svg>
-                <span className="text-sm font-medium">{errorMessage}</span>
-              </div>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={!password.trim() || isValidating}
-            className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-4 rounded-2xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-lg shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 disabled:shadow-none"
-          >
-            {isValidating ? (
-              <>
-                <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                <span>Kontrol ediliyor...</span>
-              </>
-            ) : (
-              <>
-                <span>Devam Et</span>
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
-              </>
-            )}
-          </button>
-        </form>
       </div>
 
-      <div className="mt-6 bg-blue-50/80 backdrop-blur-sm rounded-2xl p-6 border border-blue-100">
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
-            </svg>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-1">Okul sifresi nedir?</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Okul sifresi, okulunuz tarafindan tum velilere dagitilan bir sifredir.
-              Okul mudurlugunden veya sinif ogretmeninizden alabilirsiniz.
+      {/* Sag: Sifre giris formu */}
+      <div className="flex items-center justify-center min-h-screen px-6 py-24">
+        <div className="w-full max-w-md">
+          <div className="mb-10">
+            <p className="text-[13px] font-medium text-[#10b981] mb-4 tracking-wide uppercase">
+              Sipariş
+            </p>
+            <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-apple-ink leading-[1.05]">
+              <span className="text-gradient-green">Lütfen</span> okul şifrenizi girin.
+            </h1>
+            <p className="mt-5 text-[17px] text-apple-gray leading-relaxed">
+              Okulundan aldığın sınıf şifresini gir, paketini gör, ödemeni tamamla. Üyelik gerekmiyor.
             </p>
           </div>
-        </div>
-      </div>
 
-      <div className="mt-6 flex items-center justify-center gap-6 text-sm text-gray-500">
-        <div className="flex items-center gap-2">
-          <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-          </svg>
-          <span>256-bit SSL</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-          </svg>
-          <span>Guvenli Baglanti</span>
+          <form onSubmit={handlePasswordSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="schoolPassword" className="block text-[13px] font-medium text-apple-ink mb-2">
+                Okul Şifresi
+              </label>
+              <input
+                id="schoolPassword"
+                type="text"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value.toUpperCase())
+                  setErrorMessage('')
+                }}
+                placeholder="Örn: ATATURK2024"
+                disabled={isValidating}
+                className={`w-full h-14 px-5 text-[17px] bg-white border rounded-2xl transition-all outline-none font-mono tracking-wider placeholder:text-apple-gray/60 placeholder:font-sans placeholder:tracking-normal ${
+                  errorMessage
+                    ? 'border-red-400 focus:border-red-500'
+                    : 'border-apple-border focus:border-apple-ink'
+                } disabled:opacity-60 disabled:cursor-not-allowed`}
+                autoComplete="off"
+                autoFocus
+              />
+              {errorMessage && (
+                <div className="mt-3 flex items-center gap-2 text-red-600">
+                  <WarningCircle weight="fill" className="w-4 h-4 flex-shrink-0" />
+                  <span className="text-[13px] font-medium">{errorMessage}</span>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={!password.trim() || isValidating}
+              className="w-full h-14 rounded-2xl bg-[#10b981] hover:bg-[#059669] text-white text-[15px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {isValidating ? (
+                <>
+                  <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Kontrol ediliyor…
+                </>
+              ) : (
+                <>
+                  Devam et
+                  <ArrowRight weight="bold" className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="mt-10 flex items-center gap-2 text-[12px] text-apple-gray">
+            <LockSimple weight="regular" className="w-3.5 h-3.5" />
+            256-bit SSL · 3D Secure güvenli ödeme
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
